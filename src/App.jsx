@@ -18,14 +18,17 @@ function download(name, text) {
   URL.revokeObjectURL(a.href)
 }
 
-function Setup({ onPlan, inEditing }) {
-  const [form, setForm] = useState(EMPTY)
+function Setup({ onPlan, inEditing, first }) {
+  // A first visit opens on the sample devlog, so the plan is one click away.
+  const [form, setForm] = useState(() => (first ? { ...EMPTY, ...SAMPLE } : EMPTY))
   const set = patch => setForm(f => ({ ...f, ...patch }))
   const toggle = id => set({ platforms: form.platforms.includes(id) ? form.platforms.filter(p => p !== id) : [...form.platforms, id] })
   return (
     <form className="setup" onSubmit={e => { e.preventDefault(); onPlan(form) }}>
       <div className="row">
-        <button type="button" onClick={() => set(SAMPLE)}>Use the sample devlog</button>
+        {form.transcript === SAMPLE.transcript
+          ? <><span className="hint">The sample devlog is filled in. Press Plan the edit, or paste your own.</span><button type="button" onClick={() => setForm({ ...EMPTY, platforms: form.platforms })}>Clear the form</button></>
+          : <button type="button" onClick={() => set(SAMPLE)}>Use the sample devlog</button>}
         {inEditing.length > 0 && <label className="inline">Or pick from Social<select value={form.contentId ?? ''} onChange={e => { const c = inEditing.find(i => i.id === e.target.value); set(c ? { contentId: c.id, title: c.title, about: c.notes || c.title } : { contentId: null }) }}><option value="">In editing now</option>{inEditing.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>}
       </div>
       <label>Working title<input required value={form.title} onChange={e => set({ title: e.target.value })} /></label>
@@ -112,7 +115,7 @@ export default function App() {
         <>
           <header><h1>Plan a video edit</h1><p>Paste a transcript and get cuts, chapters, clips, titles and captions. The plan follows editing rules and reads text only.</p></header>
           {videos.length > 0 && <section className="library"><h2>Your videos</h2>{videos.map(v => <button key={v.id} onClick={() => setOpen(v.id)}><b>{v.title}</b><span>{v.sentAt ? 'In Social, ready to post' : 'Not sent yet'}</span></button>)}</section>}
-          <Setup onPlan={plan} inEditing={content.filter(c => c.status === 'editing')} />
+          <Setup onPlan={plan} first={videos.length === 0} inEditing={content.filter(c => c.status === 'editing')} />
         </>
       )}
     </div>

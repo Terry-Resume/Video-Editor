@@ -61,3 +61,4 @@ figcaption b { display: block; color: var(--sr-ink); font-size: 15px; }
 .platform { padding: 14px 0; border-top: 1px solid var(--sr-line); }
 .platform h3 { margin: 0; font: 600 16px var(--sr-body); }
 @media (max-width: 760px) { .page { padding: 20px 16px 48px; } .split { grid-template-columns: 1fr; } }
+.hint { color: var(--sr-muted); font-size: 14px; }
